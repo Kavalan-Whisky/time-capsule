@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時光膠囊 — 寫給未來的信</title>
+<meta name="description" content="把一封信封存起來，等未來的某一天再開啟。資料只存在這台裝置的瀏覽器裡。">
+<style>
+:root{--bg:#171225;--bg2:#241a3d;--card:#fff8ec;--ink:#2b2140;--muted:#7a6f92;--gold:#e9b44c;--rose:#e26d8d;--violet:#7c5cbf;--ok:#2e9e6b;--danger:#c0392b;--radius:18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#4a3577 0,transparent 60%),radial-gradient(700px 420px at 0 0,#3a2a5e 0,transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));color:#f3edff;min-height:100vh}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 48px}
+header{text-align:center;padding:26px 0 8px}
+header .capsule{font-size:52px;display:block;animation:float 3.4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(4deg)}}
+h1{margin:6px 0 4px;font-size:clamp(28px,6vw,42px);letter-spacing:.06em}
+.sub{color:#cbbde8;margin:0 0 18px}
+.privacy{background:rgba(233,180,76,.14);border:1.5px solid var(--gold);border-radius:var(--radius);padding:14px 16px;line-height:1.65;font-size:14.5px;margin:0 0 18px}
+.privacy b{color:var(--gold)}
+.panel{background:var(--card);color:var(--ink);border-radius:var(--radius);padding:18px;margin:0 0 18px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.panel h2{margin:0 0 14px;font-size:20px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input[type=text],textarea,input[type=date]{width:100%;padding:11px 12px;border:1.5px solid #d9cdb4;border-radius:12px;font:inherit;background:#fffdf7;color:var(--ink)}
+textarea{min-height:130px;resize:vertical;line-height:1.65}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.moods{display:flex;flex-wrap:wrap;gap:8px}
+.mood{font-size:24px;background:#fff;border:2px solid #e5d9bd;border-radius:14px;padding:6px 10px;cursor:pointer}
+.mood[aria-pressed=true]{border-color:var(--rose);background:#ffeef3;transform:scale(1.08)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid #d9cdb4;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn{display:inline-block;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer;background:linear-gradient(135deg,var(--rose),var(--violet));color:#fff;box-shadow:0 6px 16px rgba(124,92,191,.4)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#efe7d6;color:var(--ink);box-shadow:none}
+.btn.small{padding:8px 14px;font-size:14px}
+.btn.danger{background:#fbe9e7;color:var(--danger);box-shadow:none}
+#sealBtn{width:100%;margin-top:18px;font-size:17px}
+.hint{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.55}
+.err{color:var(--danger);font-weight:700;min-height:20px;margin-top:8px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar .spacer{flex:1}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.card{background:linear-gradient(160deg,#fffdf7,#f7ecd4);border:1.5px solid #e5d9bd;border-radius:var(--radius);padding:16px;color:var(--ink);position:relative;overflow:hidden}
+.card.openable{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,180,76,.35),0 10px 24px rgba(0,0,0,.2)}
+.card .moodbig{font-size:34px}
+.card h3{margin:6px 0 4px;font-size:18px;word-break:break-word}
+.meta{color:var(--muted);font-size:13.5px;line-height:1.7}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800}
+.badge.sealed{background:#e6def7;color:var(--violet)}
+.badge.openable{background:#fdeecb;color:#9a6b12}
+.badge.opened{background:#dcf2e6;color:var(--ok)}
+.countdown{font-size:22px;font-weight:900;letter-spacing:.02em;margin:8px 0 2px;color:var(--violet)}
+.progress{height:8px;background:#eadfc6;border-radius:99px;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--rose));border-radius:99px}
+.card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.content{white-space:pre-wrap;line-height:1.75;background:#fff;border:1px dashed #d9cdb4;border-radius:12px;padding:12px;margin-top:10px;word-break:break-word}
+.content img{max-width:100%;border-radius:10px;display:block;margin-top:10px}
+.empty{text-align:center;color:var(--muted);padding:34px 10px;line-height:1.8}
+.modal{position:fixed;inset:0;background:rgba(18,10,34,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal.show{display:flex}
+.modal .box{background:var(--card);color:var(--ink);border-radius:22px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:26px 22px;text-align:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.modal .burst{font-size:46px;letter-spacing:6px}
+.modal .letter{text-align:left;white-space:pre-wrap;line-height:1.8;background:#fff;border:1px dashed #d9cdb4;border-radius:14px;padding:16px;margin:16px 0;word-break:break-word}
+.modal .letter img{max-width:100%;border-radius:10px;display:block;margin-top:10px}
+footer{color:#b7a8d9;font-size:13px;line-height:1.75;text-align:center;padding:10px 6px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#2b2140;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;transition:transform .3s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="capsule" aria-hidden="true">🫙</span>
+  <h1>時光膠囊</h1>
+  <p class="sub">寫一封信給未來的自己（或某個人），封存起來，等那一天再打開。</p>
+</header>
+
+<div class="privacy" role="note">
+  🔒 <b>隱私與備份提醒（請先看）：</b>所有膠囊只存在<b>這台裝置的瀏覽器</b>（localStorage）裡，不會上傳到任何伺服器。清除瀏覽資料、換手機或換瀏覽器，膠囊就會遺失——請定期用下方「匯出備份」保存 JSON 檔。另外誠實說：這<b>不是加密</b>，只是儀式感的鎖定；懂技術的人仍能從瀏覽器儲存空間讀到內容，請不要放密碼等真正機密。
+</div>
+
+<section class="panel" aria-labelledby="writeH">
+  <h2 id="writeH">✍️ 寫一顆新的膠囊</h2>
+  <div class="row">
+    <div><label for="fTitle">標題 *</label><input type="text" id="fTitle" maxlength="60" placeholder="例如：給一年後的我"></div>
+    <div><label for="fRecipient">收件人</label><input type="text" id="fRecipient" maxlength="40" placeholder="例如：未來的我"></div>
+  </div>
+  <label>現在的心情</label>
+  <div class="moods" id="moods" role="group" aria-label="心情"></div>
+  <label for="fContent">信的內容 *</label>
+  <textarea id="fContent" maxlength="5000" placeholder="親愛的未來的我……現在的我正在……希望那時候的你……"></textarea>
+  <label for="fPhoto">附一張照片（選填，小於 400KB）</label>
+  <input type="file" id="fPhoto" accept="image/*">
+  <div class="hint" id="photoHint">照片會以 dataURL 存在瀏覽器裡，所以限制大小，避免塞爆儲存空間。</div>
+  <label>什麼時候開啟？</label>
+  <div class="chips" id="presets" role="group" aria-label="開啟時間"></div>
+  <div id="customWrap" hidden>
+    <label for="fDate">自訂開啟日期</label>
+    <input type="date" id="fDate">
+  </div>
+  <div class="hint" id="unlockPreview"></div>
+  <div class="err" id="formErr" role="alert"></div>
+  <button class="btn" id="sealBtn">🫙 封存這顆膠囊</button>
+</section>
+
+<section class="panel" aria-labelledby="listH">
+  <h2 id="listH">🗂️ 我的膠囊 <span id="countLabel"></span></h2>
+  <div class="toolbar">
+    <button class="btn ghost small" id="exportBtn">⬇️ 匯出備份（JSON）</button>
+    <label class="btn ghost small" for="importFile" style="margin:0;cursor:pointer">⬆️ 匯入備份</label>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <span class="spacer"></span>
+    <span class="hint" id="storageHint"></span>
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="篩選"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>還沒有膠囊。<br>寫下第一封給未來的信吧 🌱</div>
+</section>
+
+<footer>
+  免責聲明：本頁為個人紀錄小工具，資料僅存於本機瀏覽器，未經加密，開發者無法也無法代為保管或復原你的膠囊；清除瀏覽資料將導致遺失，請自行匯出備份。開啟日期以你裝置的系統時間為準，調整系統時間即可提前開啟——這是儀式，不是保險箱。
+</footer>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="box">
+    <div class="burst" aria-hidden="true">🎉✨🎊</div>
+    <h2 id="modalTitle">膠囊開啟了！</h2>
+    <div class="meta" id="modalMeta"></div>
+    <div class="letter" id="modalLetter"></div>
+    <button class="btn" id="modalClose">收好這份回憶</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='time-capsule-v1';
+var MOODS=['😊','🥹','😎','🤔','😴','🥳','😢','💪','🌱','❤️'];
+var PRESETS=[
+  {id:'1m',label:'1 個月後',months:1},
+  {id:'6m',label:'半年後',months:6},
+  {id:'1y',label:'1 年後',months:12},
+  {id:'5y',label:'5 年後',months:60},
+  {id:'custom',label:'自訂日期',months:0}
+];
+var MAX_PHOTO_BYTES=400*1024;
+var MAX_CONTENT=5000;
+var nowOverride=null;
+function now(){ return nowOverride!=null ? nowOverride : Date.now(); }
+function setNow(v){ nowOverride = (v==null? null : (typeof v==='function'? v() : v)); render(); return now(); }
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(){return 'cap-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);}
+function load(){
+  try{ var raw=localStorage.getItem(KEY); if(!raw) return []; var a=JSON.parse(raw); return Array.isArray(a)?a.filter(isValidCapsule):[]; }
+  catch(e){ return []; }
+}
+function save(list){ try{ localStorage.setItem(KEY,JSON.stringify(list)); return true; }catch(e){ return false; } }
+function isValidCapsule(c){
+  return !!c && typeof c==='object' && typeof c.id==='string' && c.id.length>0 &&
+    typeof c.title==='string' && c.title.trim().length>0 &&
+    typeof c.content==='string' && c.content.trim().length>0 &&
+    isFinite(c.createdAt) && isFinite(c.unlockAt);
+}
+function normalizeCapsule(c){
+  return {
+    id:String(c.id), title:String(c.title).slice(0,60),
+    recipient:String(c.recipient||'未來的我').slice(0,40),
+    content:String(c.content).slice(0,MAX_CONTENT),
+    mood:MOODS.indexOf(c.mood)>=0?c.mood:'😊',
+    photo:(typeof c.photo==='string' && c.photo.indexOf('data:image/')===0 && c.photo.length<=MAX_PHOTO_BYTES*1.4)?c.photo:null,
+    createdAt:+c.createdAt, unlockAt:+c.unlockAt,
+    openedAt:isFinite(c.openedAt)?+c.openedAt:null
+  };
+}
+function presetDate(presetId, fromMs){
+  var p=null; for(var i=0;i<PRESETS.length;i++) if(PRESETS[i].id===presetId) p=PRESETS[i];
+  if(!p||!p.months) return null;
+  var d=new Date(fromMs==null?now():fromMs);
+  var day=d.getDate();
+  d.setMonth(d.getMonth()+p.months);
+  if(d.getDate()<day) d.setDate(0); /* e.g. Jan 31 + 1 month -> Feb 28 */
+  return d.getTime();
+}
+function validateInput(input, atMs){
+  input=input||{}; var t=atMs==null?now():atMs;
+  if(!String(input.title||'').trim()) return {ok:false,error:'請填標題'};
+  if(!String(input.content||'').trim()) return {ok:false,error:'請寫信的內容'};
+  if(String(input.content).length>MAX_CONTENT) return {ok:false,error:'內容太長（上限 '+MAX_CONTENT+' 字）'};
+  if(!isFinite(input.unlockAt)) return {ok:false,error:'請選擇開啟日期'};
+  if(input.unlockAt<=t) return {ok:false,error:'開啟日期必須在未來'};
+  if(input.photo && !validatePhoto(input.photo).ok) return {ok:false,error:validatePhoto(input.photo).error};
+  return {ok:true};
+}
+function validatePhoto(dataUrl){
+  if(typeof dataUrl!=='string'||dataUrl.indexOf('data:image/')!==0) return {ok:false,error:'照片格式不正確'};
+  var approx=Math.floor((dataUrl.length-dataUrl.indexOf(',')-1)*3/4);
+  if(approx>MAX_PHOTO_BYTES) return {ok:false,error:'照片太大（上限 400KB），請先壓縮或換一張'};
+  return {ok:true,bytes:approx};
+}
+function createCapsule(input, atMs){
+  var t=atMs==null?now():atMs;
+  var v=validateInput(input,t);
+  if(!v.ok) return {ok:false,error:v.error};
+  var cap=normalizeCapsule({
+    id:uid(), title:String(input.title).trim(), recipient:String(input.recipient||'').trim()||'未來的我',
+    content:String(input.content), mood:input.mood, photo:input.photo||null,
+    createdAt:t, unlockAt:+input.unlockAt, openedAt:null
+  });
+  var list=load(); list.unshift(cap);
+  if(!save(list)) return {ok:false,error:'儲存空間不足（照片可能太大），封存失敗'};
+  render();
+  return {ok:true,capsule:cap};
+}
+function statusOf(cap, atMs){
+  var t=atMs==null?now():atMs;
+  if(cap.openedAt) return 'opened';
+  return t>=cap.unlockAt ? 'openable' : 'sealed';
+}
+function countdown(cap, atMs){
+  var t=atMs==null?now():atMs;
+  var ms=Math.max(0,cap.unlockAt-t);
+  var s=Math.floor(ms/1000);
+  return {ms:ms,passed:t>=cap.unlockAt,days:Math.floor(s/86400),hours:Math.floor(s%86400/3600),minutes:Math.floor(s%3600/60),seconds:s%60};
+}
+function countdownText(cap, atMs){
+  var c=countdown(cap,atMs);
+  if(c.passed) return '可以開啟了！';
+  if(c.days>=2) return '還有 '+c.days+' 天';
+  if(c.days===1) return '還有 1 天 '+c.hours+' 小時';
+  if(c.hours>=1) return '還有 '+c.hours+' 小時 '+c.minutes+' 分';
+  if(c.minutes>=1) return '還有 '+c.minutes+' 分 '+c.seconds+' 秒';
+  return '還有 '+c.seconds+' 秒';
+}
+function progressOf(cap, atMs){
+  var t=atMs==null?now():atMs;
+  var total=cap.unlockAt-cap.createdAt;
+  if(total<=0) return 1;
+  return Math.min(1,Math.max(0,(t-cap.createdAt)/total));
+}
+function openCapsule(id, atMs){
+  var t=atMs==null?now():atMs;
+  var list=load();
+  for(var i=0;i<list.length;i++){
+    if(list[i].id===id){
+      if(statusOf(list[i],t)==='sealed') return {ok:false,error:'還沒到開啟日期',countdown:countdown(list[i],t)};
+      if(!list[i].openedAt){ list[i].openedAt=t; save(list); }
+      render();
+      return {ok:true,capsule:list[i]};
+    }
+  }
+  return {ok:false,error:'找不到這顆膠囊'};
+}
+function deleteCapsule(id){
+  var list=load(); var next=list.filter(function(c){return c.id!==id;});
+  if(next.length===list.length) return {ok:false,error:'找不到這顆膠囊'};
+  save(next); render();
+  return {ok:true,remaining:next.length};
+}
+function exportJSON(){
+  return JSON.stringify({app:'time-capsule',version:1,exportedAt:new Date(now()).toISOString(),capsules:load()},null,2);
+}
+function importJSON(text){
+  var data;
+  try{ data=JSON.parse(text); }catch(e){ return {ok:false,error:'檔案不是有效的 JSON',added:0,skipped:0}; }
+  var arr=Array.isArray(data)?data:(data&&Array.isArray(data.capsules)?data.capsules:null);
+  if(!arr) return {ok:false,error:'檔案格式不正確（找不到 capsules 清單）',added:0,skipped:0};
+  var list=load(); var ids={}; list.forEach(function(c){ids[c.id]=1;});
+  var added=0,skipped=0;
+  arr.forEach(function(raw){
+    if(!isValidCapsule(raw)){skipped++;return;}
+    var cap=normalizeCapsule(raw);
+    if(ids[cap.id]){skipped++;return;}
+    ids[cap.id]=1; list.push(cap); added++;
+  });
+  list.sort(function(a,b){return b.createdAt-a.createdAt;});
+  if(added) save(list);
+  render();
+  return {ok:true,added:added,skipped:skipped,total:list.length};
+}
+function fmtDate(ms){
+  var d=new Date(ms);
+  return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');
+}
+
+/* ---------- UI ---------- */
+var selectedMood='😊', selectedPreset='1y', filter='all', photoData=null;
+var $=function(id){return document.getElementById(id);};
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},2600); }
+
+function buildPickers(){
+  $('moods').innerHTML=MOODS.map(function(m){
+    return '<button type="button" class="mood" data-mood="'+m+'" aria-pressed="'+(m===selectedMood)+'">'+m+'</button>';
+  }).join('');
+  Array.prototype.forEach.call($('moods').querySelectorAll('.mood'),function(b){
+    b.addEventListener('click',function(){selectedMood=b.getAttribute('data-mood');buildPickers();});
+  });
+  $('presets').innerHTML=PRESETS.map(function(p){
+    return '<button type="button" class="chip" data-preset="'+p.id+'" aria-pressed="'+(p.id===selectedPreset)+'">'+p.label+'</button>';
+  }).join('');
+  Array.prototype.forEach.call($('presets').querySelectorAll('.chip'),function(b){
+    b.addEventListener('click',function(){selectedPreset=b.getAttribute('data-preset');buildPickers();updatePreview();});
+  });
+  var filters=[['all','全部'],['sealed','🔒 封存中'],['openable','✨ 可開啟'],['opened','📖 已開啟']];
+  $('filters').innerHTML=filters.map(function(f){
+    return '<button type="button" class="chip" data-filter="'+f[0]+'" aria-pressed="'+(f[0]===filter)+'">'+f[1]+'</button>';
+  }).join('');
+  Array.prototype.forEach.call($('filters').querySelectorAll('.chip'),function(b){
+    b.addEventListener('click',function(){filter=b.getAttribute('data-filter');buildPickers();render();});
+  });
+}
+function chosenUnlockAt(){
+  if(selectedPreset==='custom'){
+    var v=$('fDate').value; if(!v) return NaN;
+    var p=v.split('-'); return new Date(+p[0],+p[1]-1,+p[2],9,0,0).getTime();
+  }
+  return presetDate(selectedPreset, now());
+}
+function updatePreview(){
+  $('customWrap').hidden = selectedPreset!=='custom';
+  var u=chosenUnlockAt();
+  $('unlockPreview').textContent = isFinite(u)
+    ? '將於 '+fmtDate(u)+' 上午 9 點左右開啟（'+countdownText({unlockAt:u},now())+'）。封存後內容會被藏起來，直到那一天。'
+    : '請選擇一個未來的日期。';
+}
+function render(){
+  var grid=$('grid'); if(!grid) return;
+  var list=load(), t=now();
+  $('countLabel').textContent=list.length?('（共 '+list.length+' 顆）'):'';
+  var shown=list.filter(function(c){return filter==='all'||statusOf(c,t)===filter;});
+  $('empty').hidden=shown.length>0;
+  $('empty').innerHTML=list.length? '這個分類目前沒有膠囊。' : '還沒有膠囊。<br>寫下第一封給未來的信吧 🌱';
+  var statusLabel={sealed:'🔒 封存中',openable:'✨ 可開啟',opened:'📖 已開啟'};
+  grid.innerHTML=shown.map(function(c){
+    var st=statusOf(c,t);
+    var head='<div class="moodbig">'+esc(c.mood)+'</div><h3>'+esc(c.title)+'</h3>'+
+      '<span class="badge '+st+'">'+statusLabel[st]+'</span>'+
+      '<div class="meta">給：'+esc(c.recipient)+'<br>封存於 '+fmtDate(c.createdAt)+' · 開啟日 '+fmtDate(c.unlockAt)+'</div>';
+    var body='';
+    if(st==='sealed'){
+      body='<div class="countdown">⏳ '+esc(countdownText(c,t))+'</div>'+
+        '<div class="progress"><i style="width:'+Math.round(progressOf(c,t)*100)+'%"></i></div>'+
+        '<div class="meta">內容封存中，'+fmtDate(c.unlockAt)+' 才能看。</div>';
+    }else if(st==='openable'){
+      body='<div class="countdown">🎉 時間到了！</div><div class="meta">這顆膠囊已經可以開啟了。</div>';
+    }else{
+      body='<div class="content">'+esc(c.content)+(c.photo?'<img alt="膠囊照片" src="'+c.photo+'">':'')+'</div>'+
+        '<div class="meta">開啟於 '+fmtDate(c.openedAt)+'</div>';
+    }
+    var openBtn = st==='openable' ? '<button class="btn small" data-open="'+esc(c.id)+'">✨ 開啟膠囊</button>' : '';
+    return '<article class="card '+st+'" data-id="'+esc(c.id)+'">'+head+body+
+      '<div class="actions">'+openBtn+
+      '<button class="btn danger small" data-del="'+esc(c.id)+'">刪除</button></div></article>';
+  }).join('');
+  Array.prototype.forEach.call(grid.querySelectorAll('[data-open]'),function(b){
+    b.addEventListener('click',function(){
+      var r=openCapsule(b.getAttribute('data-open'));
+      if(r.ok) celebrate(r.capsule); else toast(r.error);
+    });
+  });
+  Array.prototype.forEach.call(grid.querySelectorAll('[data-del]'),function(b){
+    b.addEventListener('click',function(){
+      if(window.confirm('確定要刪除這顆膠囊嗎？刪掉就找不回來了。')){
+        deleteCapsule(b.getAttribute('data-del')); toast('已刪除');
+      }
+    });
+  });
+  try{
+    var bytes=(localStorage.getItem(KEY)||'').length;
+    $('storageHint').textContent=list.length?('本機儲存約 '+(bytes/1024).toFixed(1)+' KB'):'';
+  }catch(e){}
+}
+function celebrate(cap){
+  $('modalMeta').textContent=cap.mood+' '+cap.title+' · 給 '+cap.recipient+' · 封存於 '+fmtDate(cap.createdAt);
+  $('modalLetter').innerHTML=esc(cap.content)+(cap.photo?'<img alt="膠囊照片" src="'+cap.photo+'">':'');
+  $('modal').classList.add('show');
+}
+function init(){
+  buildPickers(); updatePreview(); render();
+  $('fDate').addEventListener('change',updatePreview);
+  $('modalClose').addEventListener('click',function(){$('modal').classList.remove('show');});
+  $('modal').addEventListener('click',function(e){ if(e.target===$('modal')) $('modal').classList.remove('show'); });
+  $('fPhoto').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; photoData=null;
+    if(!f) return;
+    if(f.size>MAX_PHOTO_BYTES){ $('formErr').textContent='照片太大（上限 400KB），請先壓縮或換一張'; this.value=''; return; }
+    var reader=new FileReader();
+    reader.onload=function(){ photoData=String(reader.result); $('photoHint').textContent='已附上照片：'+f.name; };
+    reader.readAsDataURL(f);
+  });
+  $('sealBtn').addEventListener('click',function(){
+    var r=createCapsule({
+      title:$('fTitle').value, recipient:$('fRecipient').value,
+      content:$('fContent').value, mood:selectedMood, photo:photoData,
+      unlockAt:chosenUnlockAt()
+    });
+    if(!r.ok){ $('formErr').textContent=r.error; return; }
+    $('formErr').textContent='';
+    $('fTitle').value=''; $('fRecipient').value=''; $('fContent').value='';
+    $('fPhoto').value=''; photoData=null;
+    toast('🫙 封存完成！'+fmtDate(r.capsule.unlockAt)+' 見');
+  });
+  $('exportBtn').addEventListener('click',function(){
+    var blob=new Blob([exportJSON()],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='time-capsule-backup.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    toast('備份已下載，請收好這個檔案');
+  });
+  $('importFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      var r=importJSON(String(reader.result));
+      toast(r.ok?('匯入完成：新增 '+r.added+' 顆，略過 '+r.skipped+' 顆'):('匯入失敗：'+r.error));
+    };
+    reader.readAsText(f); this.value='';
+  });
+  setInterval(function(){ render(); },60000);
+}
+init(); /* script is at end of body: DOM is ready */
+
+window.__app={
+  MOODS:MOODS, PRESETS:PRESETS, MAX_PHOTO_BYTES:MAX_PHOTO_BYTES, STORAGE_KEY:KEY,
+  now:now, setNow:setNow,
+  createCapsule:createCapsule, listCapsules:load, deleteCapsule:deleteCapsule,
+  openCapsule:openCapsule, statusOf:statusOf, countdown:countdown,
+  countdownText:countdownText, progressOf:progressOf,
+  presetDate:presetDate, validateInput:validateInput, validatePhoto:validatePhoto,
+  isValidCapsule:isValidCapsule, exportJSON:exportJSON, importJSON:importJSON,
+  fmtDate:fmtDate, render:render
+};
+})();
+</script>
+</body>
+</html>
